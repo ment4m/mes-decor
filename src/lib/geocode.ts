@@ -9,7 +9,7 @@ const TEXAS_RECT = 'boundary.rect.min_lon=-106.65&boundary.rect.min_lat=25.83&bo
 interface GeoFeature { geometry: { coordinates: [number, number] }; properties: { region_a?: string } }
 
 async function geocode(query: string, size = 5): Promise<[number, number] | null> {
-  const res  = await fetch(`https://api.openrouteservice.org/geocode/search?api_key=${ORS_KEY}&boundary.country=US&${TEXAS_RECT}&size=${size}&${query}`)
+  const res  = await fetch(`https://api.heigit.org/pelias/v1/search?api_key=${ORS_KEY}&boundary.country=US&${TEXAS_RECT}&size=${size}&${query}`)
   const data = await res.json() as { features?: GeoFeature[] }
   return data.features?.find((f) => f.properties.region_a === 'TX')?.geometry.coordinates ?? null
 }

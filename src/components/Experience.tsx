@@ -90,7 +90,7 @@ async function calcDelivery(address: string, zip: string): Promise<{ fee: number
     const [lng, lat] = coords
 
     const dirRes  = await fetch(
-      `https://api.openrouteservice.org/v2/directions/driving-car?api_key=${ORS_KEY}&start=${BUSINESS_LNG},${BUSINESS_LAT}&end=${lng},${lat}`
+      `https://api.heigit.org/openrouteservice/v2/directions/driving-car?api_key=${ORS_KEY}&start=${BUSINESS_LNG},${BUSINESS_LAT}&end=${lng},${lat}`
     )
     const dirData = await dirRes.json()
     const meters: number = dirData.features?.[0]?.properties?.segments?.[0]?.distance
