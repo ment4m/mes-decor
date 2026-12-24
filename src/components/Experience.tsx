@@ -501,7 +501,6 @@ export default function Experience(): React.ReactElement {
   useEffect(() => {
     const onResize = (): void => {
       setIsMobile(window.innerWidth < 768)
-      setShowAll(false)
     }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
@@ -569,7 +568,7 @@ export default function Experience(): React.ReactElement {
             onClick={() => setShowAll((p) => !p)}
             className="mt-10 px-8 py-3 rounded-pill border border-gold text-gold font-semibold text-[14px] bg-transparent cursor-pointer hover:bg-gold hover:text-off-white transition-colors"
           >
-            {showAll ? 'See Less' : `See More (${ITEMS.length - LIMIT} more)`}
+            {showAll ? 'See Less' : `See More (${dynamicItems.length - LIMIT} more)`}
           </button>
         )}
       </section>
