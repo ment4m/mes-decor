@@ -71,7 +71,7 @@ export default function PaymentSuccess(): React.ReactElement {
           )}
 
           <p className="text-text-dark text-[15px] leading-relaxed">
-            Thank you for booking with <strong>Mes Decor</strong>. We've received your payment and will be in touch shortly to confirm the final details.
+            Thank you for booking with <strong>Amnnat Decor</strong>. We've received your payment and will be in touch shortly to confirm the final details.
           </p>
 
           <div className="bg-cream rounded-[14px] px-5 py-4 text-left">

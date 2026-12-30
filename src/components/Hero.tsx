@@ -154,7 +154,7 @@ export default function Hero(): React.ReactElement {
     }
 
     const message = [
-      '🌸 *New Quote Request – Mes Decor*',
+      '🌸 *New Quote Request – Amnnat Decor*',
       '',
       `👤 *Name:* ${form.fullName || 'N/A'}`,
       `📞 *Phone:* ${form.phone || 'N/A'}`,

@@ -19,10 +19,10 @@ export default async function handler(req: Request, context: Context) {
   const html     = await response.text()
 
   // Build OG values
-  const title       = items.length > 0 ? `Deposit – ${items.join(', ')}` : 'Pay Deposit – Mes Decor'
+  const title       = items.length > 0 ? `Deposit – ${items.join(', ')}` : 'Pay Deposit – Amnnat Decor'
   const description = total
     ? `Total: $${total}. Click to pay your deposit securely.`
-    : 'Click to pay your deposit securely via Mes Decor.'
+    : 'Click to pay your deposit securely via Amnnat Decor.'
   const image = images[0]
     ? `${url.origin}${images[0]}`
     : `${url.origin}/logo.png`
@@ -33,7 +33,7 @@ export default async function handler(req: Request, context: Context) {
     <meta property="og:title"       content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:image"       content="${escapeHtml(image)}" />
-    <meta property="og:site_name"   content="Mes Decor" />
+    <meta property="og:site_name"   content="Amnnat Decor" />
     <meta name="twitter:card"        content="summary_large_image" />
     <meta name="twitter:title"       content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />

@@ -63,7 +63,7 @@ function buildICS(title: string, date: string, time: string, location: string, d
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Mes Decor//EN',
+    'PRODID:-//Amnnat Decor//EN',
     'BEGIN:VEVENT',
     `SUMMARY:${title}`,
     `DTSTART;TZID=America/Chicago:${start}`,
@@ -118,7 +118,7 @@ export const handler: Handler = async (event) => {
     const isDeposit   = meta.paymentType === 'deposit'
     const paymentLabel = isBalance ? 'Balance Payment' : isDeposit ? '50% Deposit' : 'Full Payment'
 
-    const title       = name !== 'N/A' ? `Mes Decor – ${name}` : `Mes Decor – ${items}`
+    const title       = name !== 'N/A' ? `Amnnat Decor – ${name}` : `Amnnat Decor – ${items}`
     const description = `Client: ${name} | Payment: ${amount}`
     const subject     = `💰 ${isBalance ? 'Balance Payment' : isDeposit ? 'Deposit' : 'Full Payment'} – ${name !== 'N/A' ? name : items}${date ? ` on ${date}` : ''}`
 
@@ -144,7 +144,7 @@ export const handler: Handler = async (event) => {
     <div style="background:#c9a84c;padding:32px 32px 24px;text-align:center;">
       <div style="font-size:36px;margin-bottom:8px;">💰</div>
       <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;">New Payment Received</h1>
-      <p style="margin:6px 0 0;color:rgba(255,255,255,0.85);font-size:14px;">Mes Decor Booking</p>
+      <p style="margin:6px 0 0;color:rgba(255,255,255,0.85);font-size:14px;">Amnnat Decor Booking</p>
     </div>
 
     <!-- Body -->
@@ -209,7 +209,7 @@ export const handler: Handler = async (event) => {
         'Content-Type':  'application/json',
       },
       body: JSON.stringify({
-        from:        'Mes Decor <onboarding@resend.dev>',
+        from:        'Amnnat Decor <onboarding@resend.dev>',
         to:          [adminEmail],
         subject,
         html,

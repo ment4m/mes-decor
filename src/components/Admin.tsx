@@ -22,7 +22,7 @@ function calendarUrl(b: Booking): string {
   const d = new Date(b.date)
   const pad = (n: number) => String(n).padStart(2, '0')
   const ymd = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
-  const text = encodeURIComponent(`Mes Decor – ${b.service}`)
+  const text = encodeURIComponent(`Amnnat Decor – ${b.service}`)
   const details = encodeURIComponent(`Customer: ${b.name}\nPhone: ${b.phone}\nTime: ${b.time}`)
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${ymd}/${ymd}&details=${details}`
 }
@@ -339,7 +339,7 @@ export default function Admin(): React.ReactElement {
       <div className="min-h-screen bg-gold flex items-center justify-center px-4">
         <div className="bg-off-white rounded-[20px] w-full max-w-[360px] overflow-hidden shadow-2xl">
           <div className="bg-dark px-6 py-6 text-center">
-            <p className="text-gold font-bold text-[13px] uppercase tracking-widest mb-1">Mes Decor</p>
+            <p className="text-gold font-bold text-[13px] uppercase tracking-widest mb-1">Amnnat Decor</p>
             <h1 className="text-off-white text-[20px] font-bold">Admin Dashboard</h1>
           </div>
           <div className="px-6 py-6 flex flex-col gap-4">
@@ -376,7 +376,7 @@ export default function Admin(): React.ReactElement {
         {/* Header */}
         <div className="flex items-center justify-between mb-5 gap-3">
           <div className="min-w-0">
-            <p className="text-gold font-bold text-[11px] uppercase tracking-widest">Mes Decor</p>
+            <p className="text-gold font-bold text-[11px] uppercase tracking-widest">Amnnat Decor</p>
             <h1 className="text-text-dark text-[20px] mob:text-[18px] font-bold leading-tight">Admin Dashboard</h1>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-end">

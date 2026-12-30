@@ -87,7 +87,7 @@ export default function QuoteSection(): React.ReactElement {
     }
     if (form.serviceType === 'Event Decor' && form.eventCategory) serviceDetails += ` – ${form.eventCategory}`
     const message = [
-      '🌸 *New Quote Request – Mes Decor*', '',
+      '🌸 *New Quote Request – Amnnat Decor*', '',
       `👤 *Name:* ${form.fullName || 'N/A'}`,
       `📞 *Phone:* ${form.phone || 'N/A'}`,
       `🎀 *Service:* ${serviceDetails || 'N/A'}`,

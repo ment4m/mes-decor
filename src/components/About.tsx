@@ -13,7 +13,7 @@ export default function About(): React.ReactElement {
       <div className="relative z-10 max-w-[600px]">
         <h2 className="text-4xl tab:text-[30px] mob:text-2xl font-bold text-off-white mb-6">About Us</h2>
         <p className="text-[15px] mob:text-[14px] text-white/85 leading-relaxed mb-9">
-          At <span className="text-gold">Mes Decor</span>, we redefine event decoration
+          At <span className="text-gold">Amnnat Decor</span>, we redefine event decoration
           with a curated{' '}
           <span className="text-gold">selection of luxury and premium decor</span>.
           Our mission is to deliver an unforgettable experience where{' '}

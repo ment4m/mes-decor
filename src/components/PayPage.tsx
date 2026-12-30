@@ -166,7 +166,7 @@ export default function PayPage(): React.ReactElement {
     setLoading(true)
     setError('')
     try {
-      const label      = `Mes Decor – ${clientName || items.join(', ') || 'Booking'}`
+      const label      = `Amnnat Decor – ${clientName || items.join(', ') || 'Booking'}`
       const amountCents = isBalanceMode
         ? Math.round((amountParam as number) * 100)
         : Math.round(grandTotal * 100)
@@ -187,7 +187,7 @@ export default function PayPage(): React.ReactElement {
       <div className="text-center mb-8">
         <img
           src="/logo.png"
-          alt="Mes Decor"
+          alt="Amnnat Decor"
           className="w-14 h-14 rounded-full border-2 border-gold mx-auto mb-3 cursor-pointer"
           onClick={() => { window.location.href = '/' }}
         />

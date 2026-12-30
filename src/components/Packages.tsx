@@ -108,11 +108,11 @@ export default function Packages(): React.ReactElement {
       <div className="text-center mb-12 mob:mb-8">
         <img
           src="/logo.png"
-          alt="Mes Decor"
+          alt="Amnnat Decor"
           className="w-14 h-14 rounded-full border-2 border-gold mx-auto mb-4 cursor-pointer"
           onClick={() => { window.location.href = '/' }}
         />
-        <p className="text-[12px] font-bold tracking-[3px] uppercase text-gold mb-1">Mes Decor</p>
+        <p className="text-[12px] font-bold tracking-[3px] uppercase text-gold mb-1">Amnnat Decor</p>
         <h1 className="text-[36px] mob:text-[28px] font-bold text-text-dark leading-tight">Packages</h1>
         <p className="text-text-muted text-[15px] mob:text-[14px] mt-2 max-w-[420px] mx-auto">
           All packages are customized to your theme & occasion.

@@ -14,9 +14,9 @@ export default function Navbar(): React.ReactElement {
         className="flex items-center gap-2 cursor-pointer"
         onClick={() => window.location.href = '/'}
       >
-        <img src="/logo.png" alt="Mes Decor logo" className="w-10 h-10 object-contain rounded-full border-2 border-gold" />
+        <img src="/logo.png" alt="Amnnat Decor logo" className="w-10 h-10 object-contain rounded-full border-2 border-gold" />
         <span className="flex flex-col items-center leading-none">
-          <span className="font-script text-xl mob:text-lg font-bold text-gold-dark leading-tight">Mes</span>
+          <span className="font-script text-xl mob:text-lg font-bold text-gold-dark leading-tight">Amnnat</span>
           <span className="text-[9px] font-bold tracking-[3px] text-text-dark uppercase">DECOR</span>
         </span>
       </div>

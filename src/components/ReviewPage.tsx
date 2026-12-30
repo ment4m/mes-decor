@@ -13,7 +13,7 @@ export default function ReviewPage(): React.ReactElement {
       <div className="text-center mb-8">
         <img
           src="/logo.png"
-          alt="Mes Decor"
+          alt="Amnnat Decor"
           className="w-14 h-14 rounded-full border-2 border-gold mx-auto mb-3 cursor-pointer"
           onClick={() => { window.location.href = '/' }}
         />

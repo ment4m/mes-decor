@@ -17,10 +17,10 @@ export default async function handler(req: Request, context: Context) {
   const response = await context.next()
   const html     = await response.text()
 
-  const title       = item ? `Review – ${item} | Mes Decor` : 'Leave a Review – Mes Decor'
+  const title       = item ? `Review – ${item} | Amnnat Decor` : 'Leave a Review – Amnnat Decor'
   const description = item
     ? `Had a great experience with ${item}? We'd love to hear from you!`
-    : 'Share your experience with Mes Decor. Leave us a review!'
+    : 'Share your experience with Amnnat Decor. Leave us a review!'
   const ogImage = image
     ? `${url.origin}${image}`
     : `${url.origin}/logo.png`
@@ -31,7 +31,7 @@ export default async function handler(req: Request, context: Context) {
     <meta property="og:title"       content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:image"       content="${escapeHtml(ogImage)}" />
-    <meta property="og:site_name"   content="Mes Decor" />
+    <meta property="og:site_name"   content="Amnnat Decor" />
     <meta name="twitter:card"        content="summary_large_image" />
     <meta name="twitter:title"       content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
