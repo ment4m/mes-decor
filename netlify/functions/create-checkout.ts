@@ -2,6 +2,9 @@ import Stripe from 'stripe'
 import type { Handler } from '@netlify/functions'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string)
+const airtableToken = process.env.VITE_AIRTABLE_TOKEN as string
+const airtableBase = process.env.VITE_AIRTABLE_BASE_ID as string
+const airtableTable = process.env.VITE_AIRTABLE_TABLE_ID as string
 
 interface LineItem {
   name:       string
@@ -21,6 +24,23 @@ interface CheckoutBody {
   tipCents?:   number
 }
 
+async function isDateReserved(date: string): Promise<boolean> {
+  if (!airtableToken || !airtableBase || !airtableTable) {
+    throw new Error('Booking availability is not configured')
+  }
+
+  const params = new URLSearchParams({
+    filterByFormula: `AND({Status}="Reserved",IS_SAME({Date},'${date}','day'))`,
+    maxRecords: '1',
+  })
+  const response = await fetch(`https://api.airtable.com/v0/${airtableBase}/${airtableTable}?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${airtableToken}` },
+  })
+  if (!response.ok) throw new Error(`Airtable availability check failed (${response.status})`)
+  const result = await response.json() as { records?: { id: string }[] }
+  return Boolean(result.records?.length)
+}
+
 export const handler: Handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Method Not Allowed' }
@@ -29,8 +49,14 @@ export const handler: Handler = async (event) => {
   try {
     const { items, paymentType, date, time, location, clientName, itemNames, balance, tipCents = 0 }: CheckoutBody = JSON.parse(event.body ?? '{}')
     if (!items?.length) return { statusCode: 400, body: 'Invalid request' }
+    if (!balance && !date) return { statusCode: 400, body: JSON.stringify({ error: 'Choose an event date to continue.' }) }
+    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { statusCode: 400, body: JSON.stringify({ error: 'Invalid event date.' }) }
     if (!Number.isSafeInteger(tipCents) || tipCents < 0 || tipCents > 500000 || (!balance && tipCents > 0)) {
       return { statusCode: 400, body: 'Invalid tip amount' }
+    }
+
+    if (!balance && date && await isDateReserved(date)) {
+      return { statusCode: 409, body: JSON.stringify({ error: 'This date has already been booked. Please choose another date.' }) }
     }
 
     const isDeposit = paymentType === 'deposit'

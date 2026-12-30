@@ -341,7 +341,7 @@ export default function Hero(): React.ReactElement {
       </section>
 
       {/* ── Custom Date & Time Picker ── rendered outside hero to avoid overflow clip ── */}
-      {payItem && <PaymentPanel item={payItem} onClose={() => setPayItem(null)} />}
+      {payItem && <PaymentPanel item={payItem} initialDate={form.date} initialTime={form.time} onClose={() => setPayItem(null)} />}
 
       {showPicker && (
         <DateTimePicker

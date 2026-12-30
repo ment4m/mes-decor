@@ -59,10 +59,11 @@ export default function DateTimePicker({
 }: Props): React.ReactElement {
   const today    = new Date()
   const initDate = initialDate ? new Date(initialDate + 'T12:00:00') : today
+  const initialDateIsReserved = reservedDates.includes(initialDate)
 
   const [viewYear,     setViewYear]     = useState<number>(initDate.getFullYear())
   const [viewMonth,    setViewMonth]    = useState<number>(initDate.getMonth())
-  const [selectedDay,  setSelectedDay]  = useState<number | null>(initialDate ? initDate.getDate() : null)
+  const [selectedDay,  setSelectedDay]  = useState<number | null>(initialDate && !initialDateIsReserved ? initDate.getDate() : null)
   const [selectedTime, setSelectedTime] = useState<string>(
     initialTime ? toDisplayTime(initialTime) : '9:00 AM'
   )
@@ -113,6 +114,7 @@ export default function DateTimePicker({
     const month   = String(viewMonth + 1).padStart(2, '0')
     const day     = String(selectedDay).padStart(2, '0')
     const dateStr = `${viewYear}-${month}-${day}`
+    if (reservedDates.includes(dateStr)) return
     onConfirm(dateStr, to24h(selectedTime))
   }
 
@@ -194,6 +196,8 @@ export default function DateTimePicker({
               <button
                 key={i}
                 className={dayCls}
+                aria-label={reserved && day ? `${MONTHS[viewMonth]} ${day}, ${viewYear} unavailable` : undefined}
+                title={reserved ? 'Already booked' : undefined}
                 disabled={!day || isPast(day) || isReserved(day)}
                 onClick={() => day && setSelectedDay(day)}
               >

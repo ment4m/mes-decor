@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { fetchItemPrices } from '../lib/airtable'
+import DateTimePicker from './DateTimePicker'
+import { fetchItemPrices, fetchReservedDates } from '../lib/airtable'
 import { geocodeAddress } from '../lib/geocode'
 
 export type ItemKey = string
@@ -110,13 +111,14 @@ async function calcDelivery(address: string, zip: string): Promise<{ fee: number
 // ── Checkout helper ──────────────────────────────────────────
 interface CheckoutLineItem { name: string; amountCents: number; quantity: number }
 
-async function startCheckout(items: CheckoutLineItem[], paymentType: PaymentType): Promise<void> {
+async function startCheckout(items: CheckoutLineItem[], paymentType: PaymentType, date: string, time: string): Promise<void> {
   const res  = await fetch('/.netlify/functions/create-checkout', {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ items, paymentType }),
+    body:    JSON.stringify({ items, paymentType, date, time }),
   })
   const data = await res.json()
+  if (!res.ok) throw new Error(data.error ?? 'Could not start checkout. Please try again.')
   if (data.url) window.location.href = data.url
 }
 
@@ -166,7 +168,7 @@ function Lightbox({ item, onClose }: { item: ExperienceItem; onClose: () => void
 }
 
 // ── Payment Panel ────────────────────────────────────────────
-export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS }: { item: ExperienceItem; onClose: () => void; allItems?: ExperienceItem[] }): React.ReactElement {
+export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDate = '', initialTime = '09:00' }: { item: ExperienceItem; onClose: () => void; allItems?: ExperienceItem[]; initialDate?: string; initialTime?: string }): React.ReactElement {
   const minQty = item.minQty ?? 1
 
   // Main item qty
@@ -182,8 +184,24 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS }: { item:
   const [deliveryErr,  setDeliveryErr]  = useState<string>('')
   const [calculating,  setCalculating]  = useState<boolean>(false)
   const [loading,       setLoading]       = useState<boolean>(false)
+  const [eventDate,     setEventDate]     = useState<string>(initialDate)
+  const [eventTime,     setEventTime]     = useState<string>(initialTime)
+  const [showDatePicker,setShowDatePicker]= useState<boolean>(false)
+  const [reservedDates, setReservedDates] = useState<string[]>([])
+  const [availabilityLoading, setAvailabilityLoading] = useState<boolean>(true)
+  const [availabilityError, setAvailabilityError] = useState<string>('')
+  const [checkoutError, setCheckoutError] = useState<string>('')
   // Setup add-on: key -> wants setup
   const [setup,         setSetup]         = useState<Partial<Record<ItemKey, boolean>>>({})
+
+  useEffect(() => {
+    let active = true
+    fetchReservedDates()
+      .then((dates) => { if (active) setReservedDates(dates) })
+      .catch(() => { if (active) setAvailabilityError('We could not verify availability. Please try again.') })
+      .finally(() => { if (active) setAvailabilityLoading(false) })
+    return () => { active = false }
+  }, [])
 
   const otherItems = allItems.filter((i) => i.key !== item.key)
   const setupItems = deliveryType !== 'delivery' ? [] : [item, ...otherItems.filter((i) => extras[i.key])].filter((i) => SETUP_FEES[i.key])
@@ -194,7 +212,22 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS }: { item:
     + otherItems.reduce((sum, i) => sum + (extras[i.key] ? i.fullPrice * (extras[i.key] as number) : 0), 0)
   const deliveryFee   = deliveryType === 'delivery' && deliveryInfo ? deliveryInfo.fee : 0
   const grandTotal    = rentalTotal + setupTotal + deliveryFee
-  const canPay     = (deliveryType === 'pickup' || deliveryInfo !== null)
+  const dateIsReserved = Boolean(eventDate && reservedDates.includes(eventDate))
+  const canPay = Boolean(eventDate) && !dateIsReserved && !availabilityLoading && !availabilityError
+    && (deliveryType === 'pickup' || deliveryInfo !== null)
+
+  const openDatePicker = async (): Promise<void> => {
+    setAvailabilityLoading(true)
+    setAvailabilityError('')
+    try {
+      setReservedDates(await fetchReservedDates())
+      setShowDatePicker(true)
+    } catch {
+      setAvailabilityError('We could not verify availability. Please try again.')
+    } finally {
+      setAvailabilityLoading(false)
+    }
+  }
 
   const toggleExtra = (key: ItemKey, minQ: number): void => {
     setExtras((prev) => {
@@ -223,11 +256,16 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS }: { item:
   const pay = async (paymentType: 'full' | 'deposit'): Promise<void> => {
     if (!canPay) return
     setLoading(true)
+    setCheckoutError('')
     const lineItems: CheckoutLineItem[] = [
       { name: setupTotal > 0 ? `${item.name} (with setup)` : item.name, amountCents: Math.round(grandTotal * 100), quantity: 1 },
     ]
-    await startCheckout(lineItems, paymentType)
-    setLoading(false)
+    try {
+      await startCheckout(lineItems, paymentType, eventDate, eventTime)
+    } catch (err) {
+      setCheckoutError(err instanceof Error ? err.message : 'Could not start checkout. Please try again.')
+      setLoading(false)
+    }
   }
 
   const switchDelivery = (type: DeliveryType): void => {
@@ -249,6 +287,25 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS }: { item:
         </div>
 
         <div className="px-6 py-6 flex flex-col gap-5">
+
+          <div>
+            <label className="text-[12px] font-bold text-text-muted uppercase tracking-wider block mb-2">Event Date &amp; Time</label>
+            <button
+              type="button"
+              onClick={() => void openDatePicker()}
+              disabled={availabilityLoading}
+              className="w-full text-left border border-border-col rounded-[10px] px-3 py-2.5 text-[14px] text-text-dark bg-white hover:border-gold disabled:opacity-60"
+            >
+              {availabilityLoading ? 'Checking availability…' : eventDate ? `${new Date(`${eventDate}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} · ${new Date(`2000-01-01T${eventTime}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : 'Select date & time *'}
+            </button>
+            {dateIsReserved && <p className="text-red-500 text-[12px] mt-1.5">This date has already been booked. Please choose another date.</p>}
+            {availabilityError && (
+              <div className="mt-1.5 flex items-center justify-between gap-2">
+                <p className="text-red-500 text-[12px]">{availabilityError}</p>
+                <button type="button" onClick={() => void openDatePicker()} className="text-[12px] font-semibold text-gold underline bg-transparent border-none cursor-pointer">Retry</button>
+              </div>
+            )}
+          </div>
 
           {/* Sides selector — wave drape set only */}
           {item.key === 'wave-drape-set' && (
@@ -453,6 +510,8 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS }: { item:
                 <span className="font-semibold text-text-dark">${setupTotal}</span>
               </div>
             )}
+
+            {checkoutError && <p role="alert" className="text-red-500 text-[12px]">{checkoutError}</p>}
             {deliveryFee > 0 && (
               <div className="flex justify-between text-[14px]">
                 <span className="text-text-muted">Delivery ({deliveryInfo!.miles} mi)</span>
@@ -486,6 +545,15 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS }: { item:
           <p className="text-[11px] text-text-muted text-center">Secure payment powered by Stripe</p>
         </div>
       </div>
+      {showDatePicker && (
+        <DateTimePicker
+          initialDate={eventDate}
+          initialTime={eventTime}
+          reservedDates={reservedDates}
+          onConfirm={(date, time) => { setEventDate(date); setEventTime(time); setShowDatePicker(false) }}
+          onCancel={() => setShowDatePicker(false)}
+        />
+      )}
     </div>
   )
 }

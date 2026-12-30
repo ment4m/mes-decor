@@ -40,12 +40,30 @@ export async function submitBooking(data: BookingData): Promise<void> {
 
 // Fetch all dates with Status = "Reserved"
 export async function fetchReservedDates(): Promise<string[]> {
-  const url = `${API_URL}?filterByFormula=${encodeURIComponent('{Status}="Reserved"')}`
-  const res  = await fetch(url, { headers: { Authorization: `Bearer ${TOKEN}` } })
-  const json = await res.json()
-  return (json.records ?? [])
-    .map((r: { fields: { Date?: string } }) => r.fields.Date)
-    .filter(Boolean) as string[]
+  const dates = new Set<string>()
+  let offset: string | undefined
+
+  do {
+    const params = new URLSearchParams({
+      filterByFormula: '{Status}="Reserved"',
+      pageSize: '100',
+    })
+    if (offset) params.set('offset', offset)
+
+    const res = await fetch(`${API_URL}?${params.toString()}`, { headers: { Authorization: `Bearer ${TOKEN}` } })
+    if (!res.ok) throw new Error(`Could not check booking availability (${res.status})`)
+
+    const json = await res.json() as {
+      records?: { fields: { Date?: string } }[]
+      offset?: string
+    }
+    for (const record of json.records ?? []) {
+      if (record.fields.Date) dates.add(record.fields.Date.slice(0, 10))
+    }
+    offset = json.offset
+  } while (offset)
+
+  return [...dates]
 }
 
 export type BookingStatus = 'Pending' | 'Reserved' | 'Cancelled'
