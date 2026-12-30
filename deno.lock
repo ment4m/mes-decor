@@ -11,12 +11,14 @@
   "workspace": {
     "packageJson": {
       "dependencies": [
+        "npm:@netlify/blobs@^11.1.15",
         "npm:@netlify/functions@^5.1.5",
         "npm:@types/node@^25.5.0",
         "npm:@types/react-dom@^19.2.3",
         "npm:@types/react@^19.2.14",
         "npm:@vitejs/plugin-react@^4.3.1",
         "npm:autoprefixer@^10.4.27",
+        "npm:jspdf@^4.2.1",
         "npm:netlify-cli@^24.3.0",
         "npm:postcss@^8.5.8",
         "npm:react-dom@^18.3.1",

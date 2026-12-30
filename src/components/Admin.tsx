@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { fetchAllBookings, updateBookingStatus, deleteBooking, createBooking, fetchAllReviews, updateReviewStatus, updateReviewImage, fetchItemPrices, updateItemPrice, createItemRecord, deleteItemRecord, fetchSetting, updateSetting, type Booking, type BookingStatus, type Review, type ItemPrice } from '../lib/airtable'
+import InvoiceManager, { type InvoicePrefill } from './InvoiceManager'
 import { RENTAL_ITEMS, mergeAirtableItems, type ExperienceItem } from './Experience'
 
 const STATUS_COLORS: Record<BookingStatus | 'Completed', string> = {
@@ -32,7 +33,8 @@ export default function Admin(): React.ReactElement {
   const [password, setPassword] = useState('')
   const [pwError,  setPwError]  = useState(false)
 
-  const [tab,       setTab]       = useState<'bookings' | 'reviews' | 'items' | 'prices'>('bookings')
+  const [tab,       setTab]       = useState<'bookings' | 'reviews' | 'items' | 'prices' | 'invoices'>('bookings')
+  const [invoicePrefill, setInvoicePrefill] = useState<InvoicePrefill | null>(null)
 
   const [bookings,  setBookings]  = useState<Booking[]>([])
   const [loading,   setLoading]   = useState(false)
@@ -399,7 +401,10 @@ export default function Admin(): React.ReactElement {
           <button onClick={() => setTab('reviews')}  className={`px-4 py-2 rounded-[10px] text-[12px] font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0 ${tab === 'reviews'  ? 'bg-dark border-dark text-off-white' : 'bg-white border-border-col text-text-dark hover:border-gold'}`}>Reviews</button>
           <button onClick={() => setTab('items')}    className={`px-4 py-2 rounded-[10px] text-[12px] font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0 ${tab === 'items'    ? 'bg-dark border-dark text-off-white' : 'bg-white border-border-col text-text-dark hover:border-gold'}`}>Send Link</button>
           <button onClick={() => setTab('prices')}   className={`px-4 py-2 rounded-[10px] text-[12px] font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0 ${tab === 'prices'   ? 'bg-dark border-dark text-off-white' : 'bg-white border-border-col text-text-dark hover:border-gold'}`}>Item Prices</button>
+          <button onClick={() => { setInvoicePrefill(null); setTab('invoices') }} className={`px-4 py-2 rounded-[10px] text-[12px] font-semibold border transition-colors cursor-pointer whitespace-nowrap flex-shrink-0 ${tab === 'invoices' ? 'bg-dark border-dark text-off-white' : 'bg-white border-border-col text-text-dark hover:border-gold'}`}>Invoices</button>
         </div>
+
+        {tab === 'invoices' && <InvoiceManager adminPassword={password} prefill={invoicePrefill} catalog={allItems} />}
 
         {/* ── Bookings Tab ── */}
         {tab === 'bookings' && (
@@ -453,6 +458,12 @@ export default function Admin(): React.ReactElement {
                         className="px-3 py-1.5 rounded-[8px] text-[12px] font-semibold border border-gold bg-white text-gold cursor-pointer hover:bg-gold hover:text-off-white transition-colors whitespace-nowrap"
                       >
                         Send Link
+                      </button>
+                      <button
+                        onClick={() => { setInvoicePrefill({ name: b.name, phone: b.phone, description: b.service }); setTab('invoices'); window.scrollTo(0, 0) }}
+                        className="px-3 py-1.5 rounded-[8px] text-[12px] font-semibold border border-gold bg-gold text-off-white cursor-pointer hover:bg-gold-dark transition-colors whitespace-nowrap"
+                      >
+                        Invoice
                       </button>
                       {confirmDel === b.id ? (
                         <>

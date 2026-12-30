@@ -14,11 +14,14 @@ import PayPage        from './components/PayPage'
 import ReviewPage     from './components/ReviewPage'
 import Packages      from './components/Packages'
 
+import InvoicePage   from './components/InvoicePage'
+
 const path = window.location.pathname
 
 export default function App() {
   if (path === '/payment-success') return <PaymentSuccess />
   if (path === '/admin')           return <Admin />
+  if (path === '/invoice')         return <InvoicePage />
   if (path === '/pay')             return <PayPage />
   if (path === '/packages')        return <Packages />
 

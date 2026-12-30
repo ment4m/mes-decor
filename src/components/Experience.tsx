@@ -36,6 +36,9 @@ export const RENTAL_ITEMS: ExperienceItem[] = [
   { id: 15, key: 'backdrop-ivory-drape-premium', name: 'Backdrop Stand with Ivory Drapery (Premium)',                        images: ['/rental/rental15.png'], fullPrice: 300, unit: 'item', maxQty: 1 },
   { id: 16, key: 'loveseat-couch-rental',        name: 'Loveseat Couch Rental – Bridal Shower, Baby Shower, Event Decor', images: ['/rental/rental16.png'], fullPrice: 200, unit: 'item', maxQty: 1 },
   { id: 17, key: '3d-backdrop-panel-7ft',     name: '3D Backdrop Panel (7ft x 7ft)',     images: ['/rental/rental17.jpg'], fullPrice: 200, unit: 'item', maxQty: 1 },
+  { id: 18, key: 'beige-velvet-loveseat',  name: 'Beige Velvet Loveseat', images: ['/rental/rental18.jpg'], fullPrice: 50,  unit: 'item', maxQty: 2 },
+  { id: 19, key: 'bride-groom-chairs',     name: 'Wedding – 2pcs Luxury Gold and White Bride and Groom Chairs', images: ['/rental/rental19.jpg'], fullPrice: 100, unit: 'item', maxQty: 1 },
+  { id: 20, key: 'white-floral-runner-6ft', name: '6ft White Floral Runner', images: ['/rental/rental20.jpg'], fullPrice: 40, unit: 'item', maxQty: 14 },
 ]
 
 // Optional setup fee offered at checkout, keyed by item key
@@ -258,7 +261,7 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
     setLoading(true)
     setCheckoutError('')
     const lineItems: CheckoutLineItem[] = [
-      { name: setupTotal > 0 ? `${item.name} (with setup)` : item.name, amountCents: Math.round(grandTotal * 100), quantity: 1 },
+      { name: `${item.name}${qty > 1 ? ` × ${qty}` : ''}${setupTotal > 0 ? ' (with setup)' : ''}`, amountCents: Math.round(grandTotal * 100), quantity: 1 },
     ]
     try {
       await startCheckout(lineItems, paymentType, eventDate, eventTime)
@@ -330,11 +333,11 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
             </div>
           )}
 
-          {/* Quantity — chairs only */}
-          {item.unit === 'chair' && (
+          {/* Quantity — anything with more than one in stock */}
+          {item.maxQty > 1 && (
             <div>
               <label className="text-[12px] font-bold text-text-muted uppercase tracking-wider block mb-2">
-                Number of Chairs (min {minQty}, max {item.maxQty})
+                {item.unit === 'chair' ? 'Number of Chairs' : 'Quantity'} (min {minQty}, max {item.maxQty})
               </label>
               <div className="flex items-center gap-3">
                 <button
@@ -386,7 +389,7 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
                           <p className="text-[13px] font-semibold text-text-dark">{oi.name}</p>
                           <p className="text-[12px] text-text-muted">{oi.unit === 'chair' ? `$${oi.fullPrice}/chair` : `$${oi.fullPrice}`}</p>
                         </div>
-                        {oi.unit === 'chair' && (
+                        {oi.maxQty > 1 && (
                           <div className="flex items-center gap-2 flex-shrink-0">
                             <button className="w-7 h-7 rounded-full border border-border-col bg-white flex items-center justify-center text-sm font-bold text-text-dark cursor-pointer hover:border-gold hover:text-gold transition-colors" onClick={() => setExtraQty(oi.key, (extras[oi.key] ?? oiMin) - 1, oi.maxQty, oiMin)}>−</button>
                             <span className="text-[14px] font-bold text-text-dark w-6 text-center">{extras[oi.key]}</span>
@@ -498,7 +501,9 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
               <span className="text-text-muted">
                 {item.unit === 'chair'
                   ? `$${item.fullPrice} × ${qty} chair${qty > 1 ? 's' : ''}`
-                  : item.key === 'wave-drape-set'
+                  : item.maxQty > 1
+                    ? `$${item.fullPrice} × ${qty}`
+                    : item.key === 'wave-drape-set'
                     ? `${drapeSides === 1 ? 'One side' : 'Both sides'}`
                     : 'Rental price'}
               </span>
