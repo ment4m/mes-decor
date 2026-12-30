@@ -127,8 +127,10 @@ export const handler: Handler = async (event) => {
     const displayDate = date
       ? new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: tz })
       : 'N/A'
+    // The customer picks a Dallas clock time, so print it as entered. Reading and formatting it
+    // both as UTC stops the server from shifting it.
     const displayTime = time
-      ? new Date(`2000-01-01T${time}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz }) + ' CT'
+      ? new Date(`2000-01-01T${time}:00Z`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' }) + ' CT'
       : 'N/A'
 
     const gcalLink = date && time ? googleCalLink(title, date, time, location, description) : ''

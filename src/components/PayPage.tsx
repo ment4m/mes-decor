@@ -85,6 +85,10 @@ async function startCheckout(
   if (data.url) window.location.href = data.url
 }
 
+// Today's date and the current time in Dallas, in the formats the date and time inputs use
+const dallasToday = (): string => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' })
+const dallasTime  = (): string => new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit' })
+
 export default function PayPage(): React.ReactElement {
   const params     = new URLSearchParams(window.location.search)
   const items      = params.getAll('item')
@@ -262,15 +266,13 @@ export default function PayPage(): React.ReactElement {
                 <div className="min-w-0">
                   <label className="text-[12px] text-text-muted block mb-1">Date *</label>
                   <input type="date" value={date}
-                    min={new Date().toISOString().split('T')[0]}
+                    min={dallasToday()}
                     onChange={(e) => setDate(e.target.value)} className={inputClass} />
                 </div>
                 <div className="min-w-0">
                   <label className="text-[12px] text-text-muted block mb-1">Time *</label>
                   <input type="time" value={time}
-                    min={date === new Date().toISOString().split('T')[0]
-                      ? `${String(new Date().getHours()).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}`
-                      : undefined}
+                    min={date === dallasToday() ? dallasTime() : undefined}
                     onChange={(e) => setTime(e.target.value)} className={inputClass} />
                 </div>
               </div>
