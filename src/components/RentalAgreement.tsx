@@ -1,7 +1,7 @@
 import React from 'react'
 
 // Change this date whenever the wording below changes. It is saved with each payment.
-export const AGREEMENT_VERSION = '2026-12-29'
+export const AGREEMENT_VERSION = '2026-12-29.2'
 
 const TERMS: [string, React.ReactNode][] = [
   ['Deposit and balance', 'A 50% deposit holds your date. The rest is due at pickup or delivery, before items are released.'],
@@ -9,7 +9,7 @@ const TERMS: [string, React.ReactNode][] = [
     <span className="block">4 or more days before your event: we keep 20% of your order total and refund the rest of what you paid.</span>
     <span className="block">Less than 4 days before your event: we do not refund any payment.</span>
   </>],
-  ['Rental period', '48 hours. Extensions need our approval in advance and cost 50% of the rental price for each extra 24 hours.'],
+  ['Rental period', '48 hours. Extensions need our approval in advance.'],
   ['Delivery and setup', 'Delivery and setup cost extra. Without setup, we drop items at the ground-floor entrance. Tell us ahead about stairs or elevators.'],
   ['Your responsibility', 'Check items when you receive them and report problems before your event. You are responsible for loss, damage and weather exposure until the items are returned.'],
   ['Returns', 'Return items clean, dry and stacked. Cleaning fees may apply, and lost or ruined items are charged at replacement cost.'],

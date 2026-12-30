@@ -44,6 +44,20 @@ function isAdmin(headers: Record<string, string | undefined>): boolean {
   return Boolean(expected && headers['x-admin-password'] === expected)
 }
 
+const FIRST_NUMBER = 1001
+
+// Claims the next number. A "number:" entry is only written if it does not exist yet, so two
+// invoices can't share a number, and numbers are not reused if an invoice is deleted.
+async function claimNumber(store: ReturnType<typeof getStore>, id: string): Promise<number> {
+  const { blobs } = await store.list({ prefix: 'number:' })
+  let next = Math.max(FIRST_NUMBER - 1, ...blobs.map(({ key }) => Number(key.slice('number:'.length)))) + 1
+  for (let attempt = 0; attempt < 20; attempt++, next++) {
+    const { modified } = await store.set(`number:${next}`, id, { onlyIfNew: true })
+    if (modified) return next
+  }
+  throw new Error('Could not assign an invoice number')
+}
+
 function isValidDate(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const date = new Date(`${value}T00:00:00.000Z`)
@@ -73,7 +87,7 @@ function normalizeInvoice(input: Partial<InvoiceRecord>, id: string): InvoiceRec
 
   return {
     id,
-    invoiceNumber: `AMN-${new Date(`${input.invoiceDate}T00:00:00`).getFullYear()}-${id.slice(0, 6).toUpperCase()}`,
+    invoiceNumber: `AMN-${new Date(`${input.invoiceDate}T00:00:00`).getFullYear()}-`, // the number is added when saved
     status: 'Draft',
     createdAt: now,
     updatedAt: now,
@@ -152,6 +166,7 @@ export const handler: Handler = async (event) => {
     const id = crypto.randomUUID()
     const invoice = normalizeInvoice(body.invoice, id)
     if (!invoice) return respond(400, { error: 'Check the customer, dates, tax, and invoice lines.' })
+    invoice.invoiceNumber += await claimNumber(store, id)
     await store.setJSON(`invoice:${id}`, invoice)
     return respond(201, invoice)
   } catch (error) {
