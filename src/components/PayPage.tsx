@@ -82,7 +82,8 @@ async function startCheckout(
     }),
   })
   const data = await res.json()
-  if (data.url) window.location.href = data.url
+  if (!res.ok || !data.url) throw new Error(data.error ?? 'Could not start checkout. Please try again.')
+  window.location.href = data.url
 }
 
 // Today's date and the current time in Dallas, in the formats the date and time inputs use

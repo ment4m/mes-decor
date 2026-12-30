@@ -38,9 +38,9 @@ export async function submitBooking(data: BookingData): Promise<void> {
   })
 }
 
-// Fetch all dates with Status = "Reserved"
-export async function fetchReservedDates(): Promise<string[]> {
-  const dates = new Set<string>()
+// Fetch every booking with Status = "Reserved": its date and the items on it
+export async function fetchReservedBookings(): Promise<{ date: string; service: string }[]> {
+  const bookings: { date: string; service: string }[] = []
   let offset: string | undefined
 
   do {
@@ -54,16 +54,21 @@ export async function fetchReservedDates(): Promise<string[]> {
     if (!res.ok) throw new Error(`Could not check booking availability (${res.status})`)
 
     const json = await res.json() as {
-      records?: { fields: { Date?: string } }[]
+      records?: { fields: { Date?: string; Service?: string } }[]
       offset?: string
     }
     for (const record of json.records ?? []) {
-      if (record.fields.Date) dates.add(record.fields.Date.slice(0, 10))
+      if (record.fields.Date) bookings.push({ date: record.fields.Date.slice(0, 10), service: record.fields.Service ?? '' })
     }
     offset = json.offset
   } while (offset)
 
-  return [...dates]
+  return bookings
+}
+
+// Every date that has any reservation (used by the general quote forms)
+export async function fetchReservedDates(): Promise<string[]> {
+  return [...new Set((await fetchReservedBookings()).map((b) => b.date))].sort()
 }
 
 export type BookingStatus = 'Pending' | 'Reserved' | 'Cancelled'

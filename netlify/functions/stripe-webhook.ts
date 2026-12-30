@@ -110,7 +110,7 @@ export const handler: Handler = async (event) => {
     const meta        = session.metadata ?? {}
     const amount      = session.amount_total ? `$${(session.amount_total / 100).toFixed(2)}` : 'N/A'
     const isBalance   = meta.balance === 'true'
-    const items       = (isBalance ? 'Balance – ' : '') + (meta.items || 'N/A')
+    const items       = (isBalance ? 'Balance – ' : '') + (`${meta.items ?? ''}${meta.items2 ?? ''}` || 'N/A')
     const date        = meta.date        || ''
     const time        = meta.time        || ''
     const location    = meta.location    || 'N/A'

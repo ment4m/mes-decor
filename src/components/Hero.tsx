@@ -348,7 +348,7 @@ export default function Hero(): React.ReactElement {
         <DateTimePicker
           initialDate={form.date}
           initialTime={form.time}
-          reservedDates={reservedDates}
+          reservedDates={form.serviceType === 'Rental' ? [] : reservedDates}
           onConfirm={handleDateTimeConfirm}
           onCancel={() => setShowPicker(false)}
         />

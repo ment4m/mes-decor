@@ -1,48 +1,18 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import RentalAgreement, { AGREEMENT_VERSION } from './RentalAgreement'
+import { RENTAL_ITEMS, type ExperienceItem } from '../lib/rentalItems'
+import { unavailableItems, type Booked } from '../lib/availability'
 import DateTimePicker from './DateTimePicker'
-import { fetchItemPrices, fetchReservedDates } from '../lib/airtable'
+import { fetchItemPrices, fetchReservedBookings } from '../lib/airtable'
 import { geocodeAddress } from '../lib/geocode'
 
+export { RENTAL_ITEMS }
 export type ItemKey = string
 export type PaymentType = 'full' | 'deposit'
 type DeliveryType = 'pickup' | 'delivery'
 
-export interface ExperienceItem {
-  id:        number
-  key:       ItemKey
-  name:      string
-  images:    string[]
-  fullPrice: number
-  unit:      string
-  maxQty:    number
-  minQty?:   number
-}
+export type { ExperienceItem }
 
-export const RENTAL_ITEMS: ExperienceItem[] = [
-  { id: 1, key: 'serpentine-table',    name: 'Serpentine Table',        images: ['/rental/rental1.jpg'], fullPrice: 300, unit: 'item',  maxQty: 1  },
-  { id: 2, key: 'chiavari-chairs',     name: 'Chiavari Chairs',         images: ['/rental/rental2.jpg'], fullPrice: 5,   unit: 'chair', maxQty: 40, minQty: 10 },
-  { id: 3, key: 'grad-marquee',        name: 'Grad Marquee Letters',    images: ['/rental/rental3.jpg'], fullPrice: 150, unit: 'item',  maxQty: 1  },
-  { id: 4, key: 'velvet-loveseat',     name: 'Velvet Loveseat',         images: ['/rental/rental4.png'], fullPrice: 75,  unit: 'item',  maxQty: 1  },
-  { id: 5, key: 'backdrop-stand',      name: 'Backdrop Stand',          images: ['/rental/rental5.png'], fullPrice: 50,  unit: 'item',  maxQty: 1  },
-  { id: 6, key: 'cylinder-pedestals',  name: 'Cylinder Pedestals',      images: ['/rental/rental6.png'], fullPrice: 100, unit: 'item',  maxQty: 1  },
-  { id: 7, key: 'gold-geo-stands',     name: 'Gold Geometric Stands',   images: ['/rental/rental7.png'], fullPrice: 60,  unit: 'item',  maxQty: 1  },
-  { id: 8, key: 'gold-cocktail-tables',name: 'Gold Cocktail Tables',    images: ['/rental/rental8.png'], fullPrice: 60,  unit: 'item',  maxQty: 1  },
-  { id: 9, key: 'white-box-pedestals', name: 'White Box Pedestals',     images: ['/rental/rental9.png'], fullPrice: 60,  unit: 'item',  maxQty: 1  },
-  { id: 10, key: 'wave-drape-set',     name: 'Wave-Shaped Stand Set with Ivory Drape Set', images: ['/rental/rental10.jpg'], fullPrice: 200, unit: 'item', maxQty: 1 },
-  { id: 11, key: 'pipe-drape-stand',   name: 'Pipe & Drape Backdrop Stand (Adjustable 8ft–20ft)', images: ['/rental/rental11.jpg'], fullPrice: 40, unit: 'item', maxQty: 6 },
-  { id: 12, key: '3d-backdrop-panel',  name: '1 Piece 3D Backdrop Panel',  images: ['/rental/rental12.jpg'], fullPrice: 100, unit: 'item', maxQty: 1 },
-  { id: 13, key: 'backdrop-wood-panels', name: 'Backdrop Wooden Panels',          images: ['/rental/rental13.jpg'], fullPrice: 70,  unit: 'item', maxQty: 1 },
-  { id: 14, key: 'backdrop-ivory-drape',         name: 'Backdrop Stand with Ivory Drapery',           images: ['/rental/rental14.png'], fullPrice: 200, unit: 'item', maxQty: 1 },
-  { id: 15, key: 'backdrop-ivory-drape-premium', name: 'Backdrop Stand with Ivory Drapery (Premium)',                        images: ['/rental/rental15.png'], fullPrice: 300, unit: 'item', maxQty: 1 },
-  { id: 16, key: 'loveseat-couch-rental',        name: 'Loveseat Couch Rental – Bridal Shower, Baby Shower, Event Decor', images: ['/rental/rental16.png'], fullPrice: 200, unit: 'item', maxQty: 1 },
-  { id: 17, key: '3d-backdrop-panel-7ft',     name: '3D Backdrop Panel (7ft x 7ft)',     images: ['/rental/rental17.jpg'], fullPrice: 200, unit: 'item', maxQty: 1 },
-  { id: 18, key: 'beige-velvet-loveseat',  name: 'Beige Velvet Loveseat', images: ['/rental/rental18.jpg'], fullPrice: 50,  unit: 'item', maxQty: 2 },
-  { id: 19, key: 'bride-groom-chairs',     name: 'Wedding – 2pcs Luxury Gold and White Bride and Groom Chairs', images: ['/rental/rental19.jpg'], fullPrice: 100, unit: 'item', maxQty: 1 },
-  { id: 20, key: 'white-floral-runner-6ft', name: '6ft White Floral Runner', images: ['/rental/rental20.jpg'], fullPrice: 40, unit: 'item', maxQty: 14 },
-  { id: 21, key: 'semicircle-backdrop-drape', name: '4pcs – Semicircular Wedding Backdrop Metal Frame with Drape',    images: ['/rental/rental21.jpg', '/rental/rental22.jpg'], fullPrice: 400, unit: 'item', maxQty: 1 },
-  { id: 22, key: 'semicircle-backdrop-frame', name: '4pcs – Semicircular Wedding Backdrop Metal Frame without Drape', images: ['/rental/rental22.jpg'], fullPrice: 200, unit: 'item', maxQty: 1 },
-]
 
 // Optional setup fee offered at checkout, keyed by item key
 export const SETUP_FEES: Partial<Record<ItemKey, number>> = {
@@ -117,11 +87,11 @@ async function calcDelivery(address: string, zip: string): Promise<{ fee: number
 // ── Checkout helper ──────────────────────────────────────────
 interface CheckoutLineItem { name: string; amountCents: number; quantity: number }
 
-async function startCheckout(items: CheckoutLineItem[], paymentType: PaymentType, date: string, time: string): Promise<void> {
+async function startCheckout(items: CheckoutLineItem[], paymentType: PaymentType, date: string, time: string, itemNames: string[]): Promise<void> {
   const res  = await fetch('/.netlify/functions/create-checkout', {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ agreementVersion: AGREEMENT_VERSION, items, paymentType, date, time }),
+    body:    JSON.stringify({ agreementVersion: AGREEMENT_VERSION, items, paymentType, date, time, itemNames }),
   })
   const data = await res.json()
   if (!res.ok) throw new Error(data.error ?? 'Could not start checkout. Please try again.')
@@ -193,7 +163,7 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
   const [eventDate,     setEventDate]     = useState<string>(initialDate)
   const [eventTime,     setEventTime]     = useState<string>(initialTime)
   const [showDatePicker,setShowDatePicker]= useState<boolean>(false)
-  const [reservedDates, setReservedDates] = useState<string[]>([])
+  const [reserved, setReserved] = useState<Booked[]>([])
   const [availabilityLoading, setAvailabilityLoading] = useState<boolean>(true)
   const [availabilityError, setAvailabilityError] = useState<string>('')
   const [checkoutError, setCheckoutError] = useState<string>('')
@@ -202,8 +172,8 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
 
   useEffect(() => {
     let active = true
-    fetchReservedDates()
-      .then((dates) => { if (active) setReservedDates(dates) })
+    fetchReservedBookings()
+      .then((bookings) => { if (active) setReserved(bookings) })
       .catch(() => { if (active) setAvailabilityError('We could not verify availability. Please try again.') })
       .finally(() => { if (active) setAvailabilityLoading(false) })
     return () => { active = false }
@@ -218,7 +188,11 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
     + otherItems.reduce((sum, i) => sum + (extras[i.key] ? i.fullPrice * (extras[i.key] as number) : 0), 0)
   const deliveryFee   = deliveryType === 'delivery' && deliveryInfo ? deliveryInfo.fee : 0
   const grandTotal    = rentalTotal + setupTotal + deliveryFee
-  const dateIsReserved = Boolean(eventDate && reservedDates.includes(eventDate))
+  const wanted = [{ name: item.name, qty }, ...otherItems.filter((i) => extras[i.key]).map((i) => ({ name: i.name, qty: extras[i.key] as number }))]
+  const takenOn = (date: string): string[] => unavailableItems(wanted, reserved.filter((b) => b.date === date).map((b) => b.service), allItems)
+  const reservedDates = [...new Set(reserved.map((b) => b.date))].filter((date) => takenOn(date).length > 0)
+  const taken = eventDate ? takenOn(eventDate) : []
+  const dateIsReserved = taken.length > 0
   const [agreed, setAgreed] = useState<boolean>(false)
   const canPay = agreed && Boolean(eventDate) && !dateIsReserved && !availabilityLoading && !availabilityError
     && (deliveryType === 'pickup' || deliveryInfo !== null)
@@ -227,7 +201,7 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
     setAvailabilityLoading(true)
     setAvailabilityError('')
     try {
-      setReservedDates(await fetchReservedDates())
+      setReserved(await fetchReservedBookings())
       setShowDatePicker(true)
     } catch {
       setAvailabilityError('We could not verify availability. Please try again.')
@@ -268,7 +242,8 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
       { name: `${item.name}${qty > 1 ? ` × ${qty}` : ''}${setupTotal > 0 ? ' (with setup)' : ''}`, amountCents: Math.round(grandTotal * 100), quantity: 1 },
     ]
     try {
-      await startCheckout(lineItems, paymentType, eventDate, eventTime)
+      const itemNames = wanted.map((w) => (allItems.find((i) => i.name === w.name)?.maxQty ?? 1) > 1 ? `${w.name} × ${w.qty}` : w.name)
+      await startCheckout(lineItems, paymentType, eventDate, eventTime, itemNames)
     } catch (err) {
       setCheckoutError(err instanceof Error ? err.message : 'Could not start checkout. Please try again.')
       setLoading(false)
@@ -305,7 +280,7 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
             >
               {availabilityLoading ? 'Checking availability…' : eventDate ? `${new Date(`${eventDate}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} · ${new Date(`2000-01-01T${eventTime}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : 'Select date & time *'}
             </button>
-            {dateIsReserved && <p className="text-red-500 text-[12px] mt-1.5">This date has already been booked. Please choose another date.</p>}
+            {dateIsReserved && <p className="text-red-500 text-[12px] mt-1.5">Already booked on this date: {taken.join(', ')}. Please choose another date.</p>}
             {availabilityError && (
               <div className="mt-1.5 flex items-center justify-between gap-2">
                 <p className="text-red-500 text-[12px]">{availabilityError}</p>
