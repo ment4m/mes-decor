@@ -62,6 +62,7 @@ async function startCheckout(
   paymentType: 'full' | 'deposit',
   itemNames:   string[],
   balance:     boolean,
+  tipCents:    number,
 ): Promise<void> {
   const res  = await fetch('/.netlify/functions/create-checkout', {
     method:  'POST',
@@ -75,6 +76,7 @@ async function startCheckout(
       clientName,
       itemNames,
       balance,
+      tipCents,
     }),
   })
   const data = await res.json()
@@ -102,6 +104,8 @@ export default function PayPage(): React.ReactElement {
   const [calculating,   setCalculating]   = useState<boolean>(false)
   const [loading,       setLoading]       = useState<boolean>(false)
   const [dynamicItems,  setDynamicItems]  = useState(RENTAL_ITEMS)
+  const [tipChoice,     setTipChoice]     = useState<'none' | '10' | '25' | '50' | 'custom'>('none')
+  const [customTip,     setCustomTip]     = useState<string>('')
 
   useEffect(() => {
     fetchItemPrices().then((prices) => {
@@ -114,6 +118,15 @@ export default function PayPage(): React.ReactElement {
   const [setup,         setSetup]         = useState<Record<string, boolean>>({})
 
   const isBalanceMode = amountParam !== null
+  const customTipAmount = Number(customTip)
+  const tipAmount = !isBalanceMode || tipChoice === 'none'
+    ? 0
+    : tipChoice === 'custom'
+      ? Number.isFinite(customTipAmount) && customTipAmount > 0 && customTipAmount <= 5000 ? customTipAmount : 0
+      : Number(tipChoice)
+  const tipCents = Math.round(tipAmount * 100)
+  const invalidCustomTip = isBalanceMode && tipChoice === 'custom' && customTip !== ''
+    && (!Number.isFinite(customTipAmount) || customTipAmount < 0 || customTipAmount > 5000)
   const setupItems    = isBalanceMode || deliveryType !== 'delivery' ? [] : items.flatMap((name) => {
     const ri  = RENTAL_ITEMS.find((r) => r.name === name)
     const fee = ri ? SETUP_FEES[ri.key] : undefined
@@ -158,7 +171,7 @@ export default function PayPage(): React.ReactElement {
         ? Math.round((amountParam as number) * 100)
         : Math.round(grandTotal * 100)
       const itemNames  = items.map((name) => setup[name] && setupItems.some((si) => si.name === name) ? `${name} (with setup)` : name)
-      await startCheckout(amountCents, label, date, time, location, clientName, paymentType, itemNames, isBalanceMode)
+      await startCheckout(amountCents, label, date, time, location, clientName, paymentType, itemNames, isBalanceMode, tipCents)
     } catch {
       setError('Something went wrong. Please try again.')
       setLoading(false)
@@ -339,9 +352,71 @@ export default function PayPage(): React.ReactElement {
 
         {/* Price summary */}
         {isBalanceMode ? (
-          <div className="bg-cream rounded-[12px] px-4 py-4 flex justify-between items-center">
-            <span className="font-bold text-text-dark text-[15px]">Remaining Balance</span>
-            <span className="font-bold text-gold text-[20px]">${amountParam}</span>
+          <div className="flex flex-col gap-3">
+            <div>
+              <p className="text-[12px] font-bold text-text-muted uppercase tracking-wider mb-2">Optional tip</p>
+              <div className="grid grid-cols-4 gap-2" role="group" aria-label="Choose an optional tip">
+                {(['none', '10', '25', '50'] as const).map((choice) => {
+                  const label = choice === 'none' ? 'No tip' : `$${choice}`
+                  return (
+                    <button
+                      key={choice}
+                      type="button"
+                      aria-pressed={tipChoice === choice}
+                      onClick={() => setTipChoice(choice)}
+                      className={`min-w-0 px-2 py-2.5 rounded-[10px] border text-[13px] font-semibold transition-colors cursor-pointer ${tipChoice === choice ? 'bg-dark border-dark text-off-white' : 'bg-white border-border-col text-text-dark hover:border-gold'}`}
+                    >
+                      {label}
+                    </button>
+                  )
+                })}
+              </div>
+              <button
+                type="button"
+                aria-pressed={tipChoice === 'custom'}
+                onClick={() => setTipChoice('custom')}
+                className={`mt-2 w-full py-2.5 rounded-[10px] border text-[13px] font-semibold transition-colors cursor-pointer ${tipChoice === 'custom' ? 'bg-dark border-dark text-off-white' : 'bg-white border-border-col text-text-dark hover:border-gold'}`}
+              >
+                Custom amount
+              </button>
+              {tipChoice === 'custom' && (
+                <div className="mt-2">
+                  <label htmlFor="custom-tip" className="text-[12px] text-text-muted block mb-1">Custom tip (USD)</label>
+                  <div className="flex items-center border border-border-col rounded-[10px] px-3 bg-white focus-within:border-gold">
+                    <span className="text-[14px] text-text-muted">$</span>
+                    <input
+                      id="custom-tip"
+                      type="number"
+                      min="0"
+                      max="5000"
+                      step="0.01"
+                      inputMode="decimal"
+                      placeholder="Enter amount"
+                      value={customTip}
+                      onChange={(e) => setCustomTip(e.target.value)}
+                      className="w-full min-w-0 border-none outline-none px-2 py-2.5 text-[14px] text-text-dark bg-transparent"
+                    />
+                  </div>
+                  {invalidCustomTip && <p className="text-red-500 text-[12px] mt-1">Enter a tip from $0 to $5,000.</p>}
+                </div>
+              )}
+            </div>
+            <div className="bg-cream rounded-[12px] px-4 py-4 flex flex-col gap-1.5">
+              <div className="flex justify-between items-center text-[14px]">
+                <span className="text-text-muted">Remaining Balance</span>
+                <span className="font-semibold text-text-dark">${(amountParam as number).toFixed(2)}</span>
+              </div>
+              {tipAmount > 0 && (
+                <div className="flex justify-between items-center text-[14px]">
+                  <span className="text-text-muted">Optional tip</span>
+                  <span className="font-semibold text-text-dark">${tipAmount.toFixed(2)}</span>
+                </div>
+              )}
+              <div className="border-t border-border-col mt-1 pt-2 flex justify-between items-center">
+                <span className="font-bold text-text-dark text-[15px]">Total</span>
+                <span className="font-bold text-gold text-[20px]">${((amountParam as number) + tipAmount).toFixed(2)}</span>
+              </div>
+            </div>
           </div>
         ) : (
           <div className="bg-cream rounded-[12px] px-4 py-4 flex flex-col gap-1.5">
@@ -388,10 +463,10 @@ export default function PayPage(): React.ReactElement {
           {isBalanceMode ? (
             <button
               onClick={() => void handlePay('full')}
-              disabled={loading || !canPay}
+              disabled={loading || !canPay || invalidCustomTip}
               className="w-full py-3 rounded-pill bg-gold text-off-white font-semibold text-[14px] border-none cursor-pointer hover:bg-gold-dark transition-colors disabled:opacity-50"
             >
-              {loading ? 'Redirecting…' : 'Pay Remaining Balance'}
+              {loading ? 'Redirecting…' : tipAmount > 0 ? `Pay Balance + $${tipAmount.toFixed(2)} Tip` : 'Pay Remaining Balance'}
             </button>
           ) : (
             <>

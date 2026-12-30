@@ -18,6 +18,7 @@ interface CheckoutBody {
   clientName?: string
   itemNames?:  string[]
   balance?:    boolean
+  tipCents?:   number
 }
 
 export const handler: Handler = async (event) => {
@@ -26,8 +27,11 @@ export const handler: Handler = async (event) => {
   }
 
   try {
-    const { items, paymentType, date, time, location, clientName, itemNames, balance }: CheckoutBody = JSON.parse(event.body ?? '{}')
+    const { items, paymentType, date, time, location, clientName, itemNames, balance, tipCents = 0 }: CheckoutBody = JSON.parse(event.body ?? '{}')
     if (!items?.length) return { statusCode: 400, body: 'Invalid request' }
+    if (!Number.isSafeInteger(tipCents) || tipCents < 0 || tipCents > 500000 || (!balance && tipCents > 0)) {
+      return { statusCode: 400, body: 'Invalid tip amount' }
+    }
 
     const isDeposit = paymentType === 'deposit'
 
@@ -41,6 +45,16 @@ export const handler: Handler = async (event) => {
       },
       quantity: i.quantity,
     }))
+    if (balance && tipCents > 0) {
+      lineItems.push({
+        price_data: {
+          currency: 'usd',
+          unit_amount: tipCents,
+          product_data: { name: 'Optional tip' },
+        },
+        quantity: 1,
+      })
+    }
 
     // Build success URL with event details so the confirmation page can show them
     const successParams = new URLSearchParams()
@@ -54,7 +68,7 @@ export const handler: Handler = async (event) => {
       payment_method_types: ['card'],
       line_items:   lineItems,
       mode:         'payment',
-      metadata:     { date: date ?? '', time: time ?? '', location: location ?? '', clientName: clientName ?? '', items: (itemNames ?? items.map((i) => i.name)).join(', '), paymentType, balance: balance ? 'true' : '' },
+      metadata:     { date: date ?? '', time: time ?? '', location: location ?? '', clientName: clientName ?? '', items: (itemNames ?? items.map((i) => i.name)).join(', '), paymentType, balance: balance ? 'true' : '', tipCents: String(tipCents) },
       success_url:  `${event.headers.origin}/payment-success?${successParams.toString()}`,
       cancel_url:   `${event.headers.origin}/#rentals`,
     })
