@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { WhatsApp, Instagram } from './icons'
+import { WhatsApp, Instagram, Facebook } from './icons'
 import DateTimePicker from './DateTimePicker'
 import { submitBooking, fetchReservedDates } from '../lib/airtable'
 
@@ -23,7 +23,8 @@ const EVENT_CATEGORIES: string[] = [
 
 const SOCIAL_LINKS = [
   { Icon: WhatsApp,  label: 'WhatsApp',  href: 'https://wa.me/19723755225'          },
-  { Icon: Instagram, label: 'Instagram', href: 'https://instagram.com/decorbymessi' },
+  { Icon: Instagram, label: 'Instagram', href: 'https://www.instagram.com/amnnat_decor' },
+  { Icon: Facebook,  label: 'Facebook',  href: 'https://www.facebook.com/share/1FrZPv9rZa/' },
 ]
 
 const formatDateTimeDisplay = (date: string, time: string): string => {

@@ -218,7 +218,7 @@ export default function Packages(): React.ReactElement {
       <div className="text-center mt-10">
         <p className="text-text-muted text-[14px] mb-3">Have questions or need a custom package?</p>
         <a
-          href="https://instagram.com/decorbymessi"
+          href="https://www.instagram.com/amnnat_decor"
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-2 bg-gold text-off-white font-semibold text-[14px] px-6 py-3 rounded-pill no-underline hover:bg-gold-dark transition-colors"

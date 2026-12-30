@@ -1,5 +1,5 @@
 import React from 'react'
-import { WhatsApp, Instagram } from './icons'
+import { WhatsApp, Instagram, Facebook } from './icons'
 
 interface SocialIcon {
   Icon: () => React.ReactElement
@@ -9,7 +9,8 @@ interface SocialIcon {
 
 const SOCIAL_ICONS: SocialIcon[] = [
   { Icon: WhatsApp,  label: 'WhatsApp',  href: 'https://wa.me/19723755225'          },
-  { Icon: Instagram, label: 'Instagram', href: 'https://instagram.com/decorbymessi' },
+  { Icon: Instagram, label: 'Instagram', href: 'https://www.instagram.com/amnnat_decor' },
+  { Icon: Facebook,  label: 'Facebook',  href: 'https://www.facebook.com/share/1FrZPv9rZa/' },
 ]
 
 export default function Contact(): React.ReactElement {
