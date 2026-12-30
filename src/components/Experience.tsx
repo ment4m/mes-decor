@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import RentalAgreement, { AGREEMENT_VERSION } from './RentalAgreement'
 import DateTimePicker from './DateTimePicker'
 import { fetchItemPrices, fetchReservedDates } from '../lib/airtable'
 import { geocodeAddress } from '../lib/geocode'
@@ -118,7 +119,7 @@ async function startCheckout(items: CheckoutLineItem[], paymentType: PaymentType
   const res  = await fetch('/.netlify/functions/create-checkout', {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ items, paymentType, date, time }),
+    body:    JSON.stringify({ agreementVersion: AGREEMENT_VERSION, items, paymentType, date, time }),
   })
   const data = await res.json()
   if (!res.ok) throw new Error(data.error ?? 'Could not start checkout. Please try again.')
@@ -216,7 +217,8 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
   const deliveryFee   = deliveryType === 'delivery' && deliveryInfo ? deliveryInfo.fee : 0
   const grandTotal    = rentalTotal + setupTotal + deliveryFee
   const dateIsReserved = Boolean(eventDate && reservedDates.includes(eventDate))
-  const canPay = Boolean(eventDate) && !dateIsReserved && !availabilityLoading && !availabilityError
+  const [agreed, setAgreed] = useState<boolean>(false)
+  const canPay = agreed && Boolean(eventDate) && !dateIsReserved && !availabilityLoading && !availabilityError
     && (deliveryType === 'pickup' || deliveryInfo !== null)
 
   const openDatePicker = async (): Promise<void> => {
@@ -530,6 +532,8 @@ export function PaymentPanel({ item, onClose, allItems = RENTAL_ITEMS, initialDa
           </div>
 
           {/* Payment buttons */}
+          <RentalAgreement agreed={agreed} onChange={setAgreed} />
+
           <div className="flex flex-col gap-2">
             <button
               className="w-full py-3 rounded-pill bg-gold text-off-white font-semibold text-[14px] border-none cursor-pointer hover:bg-gold-dark transition-colors disabled:opacity-50"

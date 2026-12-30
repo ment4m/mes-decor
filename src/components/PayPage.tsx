@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { RENTAL_ITEMS, SETUP_FEES, mergeAirtableItems } from './Experience'
 import { fetchItemPrices } from '../lib/airtable'
 import { geocodeAddress } from '../lib/geocode'
+import RentalAgreement, { AGREEMENT_VERSION } from './RentalAgreement'
 
 const ORS_KEY         = import.meta.env.VITE_ORS_KEY as string
 const BUSINESS_LNG    = -96.6989
@@ -77,6 +78,7 @@ async function startCheckout(
       itemNames,
       balance,
       tipCents,
+      agreementVersion: balance ? undefined : AGREEMENT_VERSION,
     }),
   })
   const data = await res.json()
@@ -138,9 +140,10 @@ export default function PayPage(): React.ReactElement {
   const grandTotal    = rentalPrice + setupTotal + deliveryFee
   const deliveryReady = deliveryType === 'pickup'
                         || (address.trim() !== '' && zipCode.trim() !== '' && deliveryInfo !== null)
+  const [agreed, setAgreed] = useState<boolean>(false)
   const canPay        = clientName.trim() !== '' && (isBalanceMode
                         ? true
-                        : date.trim() !== '' && time.trim() !== '' && location.trim() !== '' && deliveryReady)
+                        : agreed && date.trim() !== '' && time.trim() !== '' && location.trim() !== '' && deliveryReady)
 
   const handleCalcDelivery = async (): Promise<void> => {
     if (!address.trim() && !zipCode.trim()) return
@@ -457,6 +460,8 @@ export default function PayPage(): React.ReactElement {
             )}
           </>
         )}
+
+        {!isBalanceMode && <RentalAgreement agreed={agreed} onChange={setAgreed} />}
 
         {/* Payment buttons */}
         <div className="flex flex-col gap-2">
