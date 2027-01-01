@@ -30,6 +30,7 @@ export const RENTAL_ITEMS: ExperienceItem[] = [
   { id: 18, key: 'beige-velvet-loveseat',  name: 'Beige Velvet Loveseat', images: ['/rental/rental18.jpg'], fullPrice: 50,  unit: 'item', maxQty: 2 },
   { id: 19, key: 'bride-groom-chairs',     name: 'Wedding – 2pcs Luxury Gold and White Bride and Groom Chairs', images: ['/rental/rental19.jpg'], fullPrice: 100, unit: 'item', maxQty: 1 },
   { id: 20, key: 'white-floral-runner-6ft', name: '6ft White Floral Runner', images: ['/rental/rental20.jpg'], fullPrice: 40, unit: 'item', maxQty: 14 },
-  { id: 21, key: 'semicircle-backdrop-drape', name: '4pcs – Semicircular Wedding Backdrop Metal Frame with Drape',    images: ['/rental/rental21.jpg', '/rental/rental22.jpg'], fullPrice: 400, unit: 'item', maxQty: 1 },
+  { id: 21, key: 'semicircle-backdrop-drape', name: '4pcs – Semicircular Wedding Backdrop Metal Frame with Drape',    images: ['/rental/rental21.jpg', '/rental/rental22.jpg'], fullPrice: 300, unit: 'item', maxQty: 1 },
   { id: 22, key: 'semicircle-backdrop-frame', name: '4pcs – Semicircular Wedding Backdrop Metal Frame without Drape', images: ['/rental/rental22.jpg'], fullPrice: 200, unit: 'item', maxQty: 1 },
+  { id: 23, key: 'rgb-led-stage-light', name: 'RGB LED Stage Light', images: ['/rental/rental23.png'], fullPrice: 15, unit: 'item', maxQty: 2 },
 ]
